@@ -1,0 +1,12 @@
+# re render posts only when source changes
+freeze: auto
+
+# banner style title blocks
+title-block-banner: true
+
+# author infor applied to all posts
+author:
+  - name: Your Name
+    url: https://sarahhinkley.github.io/
+    affiliation: Master of Environmental Data Science Program @ The Bren School
+    affiliation-url: https://ucsb-meds.github.io/

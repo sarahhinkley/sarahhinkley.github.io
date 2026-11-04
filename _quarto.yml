@@ -5,17 +5,18 @@ project:
 website:
   title: "Sarah Hinkley"
   navbar:
-    left:
+    right:
       - href: index.qmd
         text: Home
       - about.qmd
+      - posts.qmd
       - href: resources.qmd
         text: Resources
 
 format:
   html:
-    theme: sandstone
-    css: styles.css
+    theme: styles.scss
+    mainfont: Roboto Slab
     toc: true
     page-layout: full
 

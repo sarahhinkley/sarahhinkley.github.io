@@ -1,0 +1,24 @@
+/*-- scss:defaults --*/
+
+// Import Google fonts
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&display=swap');
+
+// Colors (define your palette)
+$soft-apricot:#FCD0A1;
+$dry-sage: #B1B695;
+$lilac-ash: #A690A4;
+$mauve-shadow: #5E4B56;
+$pale-sky: #AFD2E9;
+$cream: #FDFBF7;
+
+// Assign to Quarto Sass variables
+$navbar-bg: $dry-sage;      //navbar background
+$navbar-fg: $cream;         // navbar text/icons
+$navbar-hl: $mauve-shadow;  // navbar hover highlight
+$body-bg: $cream;           // page background
+$body-color: $mauve-shadow; // body text color
+
+
+
+/*-- scss:rules --*/
+
