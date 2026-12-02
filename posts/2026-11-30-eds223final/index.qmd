@@ -1,0 +1,272 @@
+---
+title: "Texas is Toast: 2021 Winter Power Outages"
+description: "Utilize satellite imagery of night light intensity to investigate how many homes in Houston lost power during the February 2021 Texas winter storms."
+date: 11-30-2026
+categories: [Quarto, R, Geospatial Analysis, Remote Sensing, MEDS]
+citation:
+  url: https://sarahhinkley.github.io/posts/2026-11-30-eds223final/
+image: ../../images/texas-storm.jpg
+draft: false # lets the work be on github but not on the website
+---
+
+# Introduction
+The February 2021 Texas winter storms were a series of three severe events (February 10–11, 13–17, and 15–20) that caused a statewide power crisis. But how can we tell which neighborhoods lost power, and how many homes were affected? In this post, I compare satellite images of Houston's nighttime lights on February 7 and February 16, 2021, to map the blackouts and estimate the number of homes affected.
+
+## Research Question
+This analysis seeks to address this critical question: Which communities in the Houston metropolitan area were most affected by the 2021 blackouts?
+
+# Background
+In February 2021, Texas was hit by an ice storm on February 10, followed by two more winter storms. Temperatures were below freezing and the demand for electricity was extremely high. Equipment at power plants froze and natural gas supplies failed. On February 15, the Electric Reliability Council of Texas (ERCOT), which manages most of the state's power grid, began rotating power outages to prevent a complete grid failure. More than 4.8 million Texans lost power for days at a time and rolling blackouts did not end until February 19 (Campbell, 2021).
+
+The state's official death toll reached 246 people, many from hypothermia. The death toll is disproportionately centered on the Houston area. Of the known victim's ages, races, and ethnicities, 74% were people of color and 50% were over the age of 65. At least 16 of the deaths were due to carbon monoxide poisoning from residents trying to light fires in their home for warmth (Despart et al., 2021). Thousands of households also lost water when frozen pipes burst and flooded their homes (Campbell, 2021).
+
+The aftermath of these storms had made it one of the worst natural disasters in Texas history (Despart et al., 2021).
+
+# Data Sources
+## Night Lights
+
+NASA's Worldview was used to explore the data. 2021-02-07 and 2021-02-16 provide two clear, contrasting images to visualize the extent of the power outage in Texas with no cloud cover. 
+
+Visible Infrared Imaging Radiometer Suite (VIIRS) data is distributed through NASA's [Level-1 and Atmospheric Archive & Distribution System Distributed Active Archive Center (LAADS DAAC)](https://ladsweb.modaps.eosdis.nasa.gov/).
+
+The following files were downloaded and are stored in the `VNP46A1` folder:
+
+* `VNP46A1.A2021038.h08v05.001.2021039064328.tif`: tile h08v05, collected on 2021-02-07
+* `VNP46A1.A2021038.h08v06.001.2021039064329.tif`: tile h08v06, collected on 2021-02-07
+* `VNP46A1.A2021047.h08v05.001.2021048091106.tif`: tile h08v05, collected on 2021-02-16
+* `VNP46A1.A2021047.h08v06.001.2021048091105.tif`: tile h08v06, collected on 2021-02-16
+
+
+## Roads
+
+Highways typically account for a large portion of the night lights observable from space. To minimize falsely identifying areas with reduced traffic as areas without power, we will ignore areas near highways (within 200m).
+
+[OpenStreetMap (OSM)](https://planet.openstreetmap.org/) creates publicly available geographic data of the world. We used [Geofabrik’s download sites](https://download.geofabrik.de/) to retrieve a shapefile of all highways in Texas and prepared a Geopackage (.gpkg file) containing just the subset of roads that intersect the Houston metropolitan area. 
+
+* `gis_osm_roads_free_1.gpkg`
+
+
+## Houses
+
+OpenStreetMap also contains building data. Once again, we downloaded from Geofabrick and prepared a GeoPackage containing only houses in the Houston metropolitan area.
+
+* `gis_osm_buildings_a_free_1.gpkg`
+
+# Methods for Analysis
+This analysis can be broken into six major steps:
+
+**1.** Load and prepare spatial data: Read in the VIIRS night light tiles for the Houston area on the given days, buildings, and roads. 
+
+**2.** Merge the VIIRS night light tiles: Merge VIIRS night light tiles based on date because Houston lies on the border of two tiles.
+
+**3.** Calculate light intensity changes: Compare pre-storm and post-storm imagery to identify areas with significant light reduction.
+
+**4.** Set a blackout threshold: Assume any location that experienced a drop of more than 200 nW cm⁻²sr⁻¹ experienced a blackout.
+
+**5.** Exclude highways: Remove areas within 200 meters of major highways to avoid confusing reduced traffic with power outages.
+
+**6.** Identify homes likely impacted by blackouts: Total the number of homes that overlap blackout areas.
+
+## Loading Packages
+I used four R packages for this analysis. `sf` handles vector data like roads and buildings, while `stars` and `terra` handle raster data like the satellite images. `tmap` is used to make the maps.
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+#| code-fold: true
+#| output: false
+
+library(sf) 
+library(stars) 
+library(terra) 
+library(tmap)
+```
+
+## Loading and Preparing Data
+To find blackouts, I used night light data from NASA's VIIRS satellite instrument. I used data from February 7, 2021 (before the storms) and February 16, 2021 (during the blackouts). Houston falls on the border between two VIIRS tiles, so I downloaded both tiles for each date. I also loaded highways and homes from OpenStreetMap. Because the OpenStreetMap files contain many types of roads and buildings, I used a SQL query to read in only the data I needed, which were the major highways (motorways) and residential buildings.
+```{r}
+#| label: load_data
+#| message: false
+#| warning: false
+#| code-fold: true
+#| output: false
+
+# --- NASA VIIRS Night Lights ---
+
+# Houston lies on the border of two tiles (h08v05 and h08v06) so we download two tiles per date
+
+# Collected on 2021-02-07 (before the storm)
+VIIRS_feb7_A <- read_stars('data/VNP46A1/VNP46A1.A2021038.h08v05.001.2021039064328.tif')
+VIIRS_feb7_B <- read_stars('data/VNP46A1/VNP46A1.A2021038.h08v06.001.2021039064329.tif')
+
+# Collected on 2021-02-16 (during the blackout)
+VIIRS_feb16_A <- read_stars('data/VNP46A1/VNP46A1.A2021047.h08v05.001.2021048091106.tif')
+VIIRS_feb16_B <- read_stars('data/VNP46A1/VNP46A1.A2021047.h08v06.001.2021048091105.tif')
+
+# --- Highways in Houston metropolitan area ---
+highways <- st_read('data/gis_osm_roads_free_1.gpkg/gis_osm_roads_free_1.gpkg', 
+                    query = "SELECT * 
+                        FROM gis_osm_roads_free_1 
+                        WHERE fclass='motorway'")
+
+# --- Houses in Houston metropolitan area ---
+houses <- st_read('data/gis_osm_buildings_a_free_1.gpkg/gis_osm_buildings_a_free_1.gpkg', 
+                    query = "SELECT * 
+                        FROM gis_osm_buildings_a_free_1 
+                        WHERE (type IS NULL AND name IS NULL) 
+                        OR type in ('residential', 'apartments', 'house', 'static_caravan', 'detached')")
+```
+
+## Data Merging 
+Since Houston is split across two tiles, I combined the tiles for each date into a single raster using `st_mosaic()`. This gave me one image of the Houston area before the storm and one image of the Houston area during the blackout.
+
+Before merging and comparing the images, I confirmed that they share the same coordinate reference system (CRS), resolution, and extent. If they didn't, the tiles wouldn't line up when combined and couldn't be properly compared. 
+```{r}
+# Merge tile data from before the storm
+houston_pre_storm <- st_mosaic(VIIRS_feb7_A, VIIRS_feb7_B)
+
+# Merge tile data from the blackout
+houston_post_storm <- st_mosaic(VIIRS_feb16_A, VIIRS_feb16_B)
+```
+
+## Creating a Blackout Mask
+To find where the lights went out, I subtracted the February 16 light intensity from the February 7 light intensity. Using those values, I reclassified the difference to represent any location where light dropped by more than 200 nW cm⁻²sr⁻¹ as a blackout (1) and everything else was labelled as no blackout (0). 200 nW cm⁻²sr⁻¹ was the established threshold. 
+```{r}
+# Find the difference in light intensity (Feb 7 minus Feb 16)
+light_intensity_diff <- rast(houston_pre_storm) - rast(houston_post_storm)
+
+# Create a reclassification matrix
+# Assume any location that experienced a drop of more than 200 nW cm⁻²sr⁻¹ experienced a blackout
+rcl <- matrix(c(-Inf, 200, 0, # values between -Inf and 200 means no blackout
+                200, Inf, 1), # values between 200 and Inf means blackout
+                ncol = 3, byrow = TRUE)
+
+# Use reclassification matrix to reclassify `light_intensity_diff` raster
+reclassify_lights <- classify(light_intensity_diff, rcl = rcl)
+```
+
+I set all cells with 0s to `NA`, so only blackout areas remained. To combine the blackouts with the highway and home data (which are vector data), I converted the raster into polygons. 
+```{r}
+# Assign NA to all locations that experienced a drop of less than 200 nW cm⁻²sr⁻¹ change
+blackout_mask <- ifel(reclassify_lights == 0, NA, 1)
+
+# Convert the terra SpatRaster to a stars object
+blackout_mask <- st_as_stars(blackout_mask)
+
+# Convert stars object to polygons (vectorize)
+blackout_mask <- st_as_sf(blackout_mask)
+
+# Fix any invalid polygon geometries
+blackout_mask <- st_make_valid(blackout_mask)
+```
+
+The VIIRS tiles cover a much larger area than Houston, so I cropped the blackout polygons to a bounding box around the Houston metropolitan area. Then I reprojected the blackout areas to NAD83/Texas Centric Albers Equal Area (EPSG:3083), which is in meters. 
+```{r}
+#| warning: false
+# Create Houston bounding box
+houston <- st_bbox(c(xmin = -96.5, ymin = 29,
+                     xmax = -94.5, ymax = 30.5),
+                     crs = st_crs(VIIRS_feb7_A))
+
+# Crop `blackout_mask` to `houston`
+houston_blackout <- st_crop(blackout_mask, houston)
+
+# Reproject `houston_blackout` to new CRS (NAD83 / Texas Centric Albers Equal Area)
+houston_blackout <- st_transform(houston_blackout, crs="EPSG:3083")
+```
+
+## Exclude Highways from Cropped Blackout Mask
+To avoid accidentally counting changes in brightness on the highways as blackouts, I created a 200 meter buffer around all highways and removed any blackout areas that fell within it. Before doing so, I reprojected the highways to NAD83/Texas Centric Albers Equal Area (EPSG:3083) so the buffer would be measured in meters.
+```{r}
+#| warning: false
+# Update the `highways` CRS to match the `houston_blackout` CRS (EPSG:3083)
+highways <- st_transform(highways, crs = st_crs(houston_blackout))
+
+# Create a buffer including all areas within 200m of a highway
+highway_buffer <- highways |> 
+    st_union() |> 
+    st_buffer(dist = 200) 
+
+# Find areas that experienced blackouts that are further than 200m from a highway
+blackout_no_highways <- st_difference(houston_blackout, highway_buffer)
+```
+
+## Identify the Number of Homes likely impacted by Blackouts
+Finally, I reprojected the homes to match the blackout areas and kept only the homes that overlapped a blackout area outside the highway buffer. Each row in the result is one home, so counting the rows tells us how many homes likely lost power.
+```{r}
+# Update the `houses` CRS to match the `blackout_no_highways` CRS (EPSG:3083)
+houses <- st_transform(houses, crs = st_crs(blackout_no_highways))
+
+# Keep houses that overlap areas that experienced blackout (excluding areas within 200 m of a highway)
+blackout_houses <- st_filter(houses, blackout_no_highways)
+
+# Count the number of homes affected by the blackout (one row = one house)
+n_blackout_houses <- nrow(blackout_houses)
+```
+
+# Map Visualizations
+
+## Before vs. After Houston Blackout Visualization
+To show the change in night lights, I cropped both dates to the Houston area and plotted them side by side.
+```{r}
+#| message: false
+# Crop pre-storm and post-storm to Houston bounding box
+feb7_crop <- st_crop(houston_pre_storm, houston)
+feb16_crop <- st_crop(houston_post_storm, houston)
+
+# Save light intensities pre-storm and post-storm to one variable for mapping
+light_combined <- c(feb7_crop, feb16_crop)
+
+# Assign names to the pre-storm data and post-storm data (in same order)
+names(light_combined) <- c("February 7, 2021 (Before)", "February 16, 2021 (After)")
+
+# Plot the two light intensities side-by-side to compare pre-storm and post-storm
+tm_shape(light_combined) +
+  tm_raster(
+    col.scale = tm_scale_continuous_log1p(values = "magma"),
+    col.legend = tm_legend(
+      title = "Night Light Radiance (nW/(cm²·sr))",
+      orientation = "landscape",
+      position = tm_pos_out("center", "bottom")
+    ),
+    # one shared color scale and legend for both dates
+    col.free = FALSE   
+  ) +
+  # place the two dates side by side
+  tm_facets_wrap(nrow = 1) +   
+  tm_title("Houston Night Lights: Before and After the February 2021 Storm") +
+  tm_compass(position = c("right", "bottom"), size = 1,
+           color.dark = "white", text.color = "white") +
+  tm_scalebar(position = tm_pos_out("center", "bottom"))
+```
+
+### Map Interpretation
+These maps compare night light intensity in the Houston area before (February 7, 2021) and after (February 16, 2021) the winter storm. Before the storm, the city center and surrounding suburbs are very bright. After the storm, many of these areas are dimmer. This suggests that large parts of the city may have lost power.
+
+## Final Blackout Visualization
+```{r}
+#| message: false
+# Overlap blackout homes in Houston on top of OSM basemap
+tm_basemap("OpenStreetMap") + 
+  tm_shape(blackout_houses) + 
+  tm_polygons(size = 0.01, fill_alpha = 0.3) +
+  tm_add_legend(labels = 'Blackout Areas', position = c("bottom", "right")) +
+  tm_scalebar(position = c("bottom", "left")) + 
+  tm_compass(position = c("top", "right")) +
+  tm_title("Houston Homes with Power Outages in the February 2021 Storm")
+```
+
+### Map Interpretation
+Following the massive storms that came through Houston in February 2021, parts of the city experienced major blackouts. As a result, there was a significant decrease in emitted light intensity. After applying a threshold of 200 nW cm⁻²sr⁻¹ and excluding areas within 200m of a highway to observe significant light reduction, it is estimated that 157,408 homes experienced a power outage. However, there are some limitations to the analysis. 200 nW cm⁻²sr⁻¹ is just one possible value for the threshold that can be set, using a different value would change our results and add or remove homes from our estimate. By using only two dates (February 7 and February 16) in our analysis, it doesn't let us see how long the power outages lasted or account for power outages that may have taken place before or after February 16th. Also, the analysis does not account for people who may have been out-of-town or just had their lights off when "post_storm" data was recorded on February 16th, these circumstances would have been included as blackout areas. 
+
+# Github Repository
+The repository containing all the code and data for this analysis can be found [here](https://github.com/sarahhinkley/sarahhinkley.github.io.git)
+
+# References
+NASA LAADS DAAC. 2021. “VIIRS/NPP Daily Gridded Day Night Band 15 Arc-Second Linear Lat Lon Grid Night.” NASA Level-1; Atmosphere Archive & Distribution System Distributed Active Archive Center. https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A1/.
+
+OpenStreetMap Contributors. 2021. “OpenStreetMap Data Extracts.” Geofabrik GmbH. https://download.geofabrik.de/.
+
+Campbell, Josephine. 2021. "2021 Texas Power Crisis." EBSCO Research Starters. https://www.ebsco.com/research-starters/power-and-energy/2021-texas-power-crisis.
+
+Despart, Zach, Alejandro Serrano, and Stephanie Lamm. 2021. "Analysis Reveals Nearly 200 Died in Texas Cold Storm and Blackouts, Almost Double the Official Count." *Houston Chronicle*, April 2, 2021. https://www.houstonchronicle.com/news/houston-texas/houston/article/texas-cold-storm-200-died-analysis-winter-freeze-16070470.php.

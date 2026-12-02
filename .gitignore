@@ -1,2 +1,8 @@
 /.quarto/
 **/*.quarto_ipynb
+
+# --- Blog data ---
+# EDS223 Final
+/posts/2026-11-30-eds223final/data
+# EDS220 Final
+/posts/2026-12-01-eds220final/data
