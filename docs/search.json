@@ -18,7 +18,7 @@
     "href": "posts.html",
     "title": "My Blog",
     "section": "",
-    "text": "The Fires that Reshaped Southern California\n\n\n\nPython\n\nGeospatial Analysis\n\nRemote Sensing\n\nEnvironmental Justice\n\nMEDS\n\n\n\nUsing satellite imagery and socioeconomic data to measure the impacts of the 2025 Eaton and Palisades fires on LA County.\n\n\n\nSarah Hinkley\n\n\nDec 1, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nTexas is Toast: 2021 Winter Power Outages\n\n\n\nQuarto\n\nR\n\nGeospatial Analysis\n\nRemote Sensing\n\nMEDS\n\n\n\nUtilize satellite imagery of night light intensity to investigate how many homes in Houston lost power during the February 2021 Texas winter storms.\n\n\n\nSarah Hinkley\n\n\nNov 30, 2026\n\n\n\n\n\n\nNo matching items"
+    "text": "The Fires that Reshaped Southern California\n\n\n\nPython\n\nGeospatial Analysis\n\nRemote Sensing\n\nEnvironmental Justice\n\nMEDS\n\n\n\nUsing satellite imagery and socioeconomic data to measure the impacts of the 2025 Eaton and Palisades fires on LA County.\n\n\n\nSarah Hinkley\n\n\nDec 1, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nTexas is Toast: 2021 Winter Power Outages\n\n\n\nQuarto\n\nR\n\nGeospatial Analysis\n\nRemote Sensing\n\nMEDS\n\n\n\nUtilize satellite imagery of night light intensity to investigate how many homes in Houston lost power during the February 2021 Texas winter storms.\n\n\n\nSarah Hinkley\n\n\nNov 30, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nMy first blog post\n\n\n\nQuarto\n\nR\n\nMEDS\n\n\n\nA short description that appears on the listing page\n\n\n\nSarah Hinkley\n\n\nOct 24, 2022\n\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/2026-11-30-eds223final/index.html",
@@ -166,5 +166,12 @@
     "title": "The Fires that Reshaped Southern California",
     "section": "References",
     "text": "References\nCenters for Disease Control and Prevention & Agency for Toxic Substances and Disease Registry. (2024). Environmental Justice Index [https://www.atsdr.cdc.gov/place-health/php/eji/index.html].\nCounty of Los Angeles. (2025). Palisades and Eaton Dissolved Fire Perimeters (2025) County of Los Angeles. https://data.lacounty.gov/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about\nU.S. Geological Survey. Landsat 8 Collection 2 Level-2 Accessed via Microsoft Planetary Computer. https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2"
+  },
+  {
+    "objectID": "posts/2026-12-01-eds220final/index.html#github-repository",
+    "href": "posts/2026-12-01-eds220final/index.html#github-repository",
+    "title": "The Fires that Reshaped Southern California",
+    "section": "GitHub Repository",
+    "text": "GitHub Repository\nThe repository containing all the code and data for this analysis can be found here: https://github.com/sarahhinkley/eaton-palisades-fire-analysis.git"
   }
 ]
