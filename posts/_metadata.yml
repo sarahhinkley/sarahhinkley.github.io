@@ -4,9 +4,12 @@ freeze: auto
 # banner style title blocks
 title-block-banner: true
 
+# make all of the code in blog posts folded
+code-fold: true
+
 # author infor applied to all posts
 author:
-  - name: Your Name
+  - name: Sarah Hinkley
     url: https://sarahhinkley.github.io/
     affiliation: Master of Environmental Data Science Program @ The Bren School
     affiliation-url: https://ucsb-meds.github.io/
