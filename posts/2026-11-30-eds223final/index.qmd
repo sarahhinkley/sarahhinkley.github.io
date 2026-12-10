@@ -13,14 +13,14 @@ draft: false # lets the work be on github but not on the website
 The February 2021 Texas winter storms were a series of three severe events (February 10–11, 13–17, and 15–20) that caused a statewide power crisis. But how can we tell which neighborhoods lost power, and how many homes were affected? In this post, I compare satellite images of Houston's nighttime lights on February 7 and February 16, 2021, to map the blackouts and estimate the number of homes affected.
 
 ## Research Question
-This analysis seeks to address this critical question: Which communities in the Houston metropolitan area were most affected by the 2021 blackouts?
+This analysis investigates the following question: Which communities in the Houston metropolitan area were most affected by the 2021 blackouts?
 
 # Background
-In February 2021, Texas was hit by an ice storm on February 10, followed by two more winter storms. Temperatures were below freezing and the demand for electricity was extremely high. Equipment at power plants froze and natural gas supplies failed. On February 15, the Electric Reliability Council of Texas (ERCOT), which manages most of the state's power grid, began rotating power outages to prevent a complete grid failure. More than 4.8 million Texans lost power for days at a time and rolling blackouts did not end until February 19 (Campbell, 2021).
+In February 2021, Texas was hit by an ice storm on February 10, followed by two more winter storms. Temperatures were below freezing and the demand for electricity was extremely high. The surge in demand surpassed their capacity to generate electricity. On February 15, the Electric Reliability Council of Texas (ERCOT), which manages most of the state's power grid, began rotating power outages to prevent a complete grid failure. More than 4.8 million Texans lost power for days at a time and rolling blackouts did not end until February 19 (Campbell, 2021).
 
-The state's official death toll reached 246 people, many from hypothermia. The death toll is disproportionately centered on the Houston area. Of the known victim's ages, races, and ethnicities, 74% were people of color and 50% were over the age of 65. At least 16 of the deaths were due to carbon monoxide poisoning from residents trying to light fires in their home for warmth (Despart et al., 2021). Thousands of households also lost water when frozen pipes burst and flooded their homes (Campbell, 2021).
+Texas's unique power grid played a central role in the severity of this crisis. The U.S. power grid is divided into three sections, and one of those sections serves only the state of Texas. Since Texas runs its own isolated grid, it is able to mostly avoid federal regulation, but it limits Texas's ability to import to import electricity from neighboring states during an emergency. Because Texas typically has a mild climate, much of its power generation equipment had not been weatherized to withstand the temperatures. As infrastructure froze, electricity generation dropped at the same time demand peaked, and the grid could not draw on outside power to make up the difference (Nelson, 2026). 
 
-The aftermath of these storms had made it one of the worst natural disasters in Texas history (Despart et al., 2021).
+The state's official death toll reached 246 people and most deaths were a result of hypothermia. The death toll is disproportionately centered on the Houston area. Of the known victims ages, races, and ethnicities, 74% were people of color and 50% were over the age of 65. At least 16 of the deaths were due to carbon monoxide poisoning from residents trying to light fires in their home for warmth (Despart et al., 2021). Thousands of households also lost water when frozen pipes burst and flooded their homes (Campbell, 2021). The aftermath of these storms made it one of the worst natural disasters in Texas history (Despart et al., 2021).
 
 # Data Sources
 ## Night Lights
@@ -55,17 +55,17 @@ OpenStreetMap also contains building data. Once again, we downloaded from Geofab
 # Methods for Analysis
 This analysis can be broken into six major steps:
 
-**1.** Load and prepare spatial data: Read in the VIIRS night light tiles for the Houston area on the given days, buildings, and roads. 
+**1.** **Load and prepare spatial data:** Read in the VIIRS night light tiles for the Houston area on the given days, buildings, and roads. 
 
-**2.** Merge the VIIRS night light tiles: Merge VIIRS night light tiles based on date because Houston lies on the border of two tiles.
+**2.** **Merge the VIIRS night light tiles:** Merge VIIRS night light tiles based on date because Houston lies on the border of two tiles.
 
-**3.** Calculate light intensity changes: Compare pre-storm and post-storm imagery to identify areas with significant light reduction.
+**3.** **Calculate light intensity changes:** Compare pre-storm and post-storm imagery to identify areas with significant light reduction.
 
-**4.** Set a blackout threshold: Assume any location that experienced a drop of more than 200 nW cm⁻²sr⁻¹ experienced a blackout.
+**4.** **Set a blackout threshold:** Assume any location that experienced a drop of more than 200 nW cm⁻²sr⁻¹ experienced a blackout.
 
-**5.** Exclude highways: Remove areas within 200 meters of major highways to avoid confusing reduced traffic with power outages.
+**5.** **Exclude highways:** Remove areas within 200 meters of major highways to avoid confusing reduced traffic with power outages.
 
-**6.** Identify homes likely impacted by blackouts: Total the number of homes that overlap blackout areas.
+**6.** **Identify homes likely impacted by blackouts:** Total the number of homes that overlap blackout areas.
 
 ## Loading Packages
 I used four R packages for this analysis. `sf` handles vector data like roads and buildings, while `stars` and `terra` handle raster data like the satellite images. `tmap` is used to make the maps.
@@ -192,7 +192,7 @@ blackout_no_highways <- st_difference(houston_blackout, highway_buffer)
 ```
 
 ## Identify the Number of Homes likely impacted by Blackouts
-Finally, I reprojected the homes to match the blackout areas and kept only the homes that overlapped a blackout area outside the highway buffer. Each row in the result is one home, so counting the rows tells us how many homes likely lost power.
+Finally, I reprojected the homes to match the blackout areas and kept only the homes that overlapped a blackout area outside the highway buffer. Each row in the result is one home, so counting the rows gives the number of homes that likely lost power.
 ```{r}
 # Update the `houses` CRS to match the `blackout_no_highways` CRS (EPSG:3083)
 houses <- st_transform(houses, crs = st_crs(blackout_no_highways))
@@ -202,7 +202,10 @@ blackout_houses <- st_filter(houses, blackout_no_highways)
 
 # Count the number of homes affected by the blackout (one row = one house)
 n_blackout_houses <- nrow(blackout_houses)
+n_blackout_houses
 ```
+
+Therefore, after applying a threshold of 200 nW cm⁻²sr⁻¹ and excluding areas within 200m of a highway to observe significant light reduction, it is estimated that **157,408** homes experienced a power outage.
 
 # Map Visualizations
 
@@ -257,16 +260,23 @@ tm_basemap("OpenStreetMap") +
 ```
 
 ### Map Interpretation
-Following the massive storms that came through Houston in February 2021, parts of the city experienced major blackouts. As a result, there was a significant decrease in emitted light intensity. After applying a threshold of 200 nW cm⁻²sr⁻¹ and excluding areas within 200m of a highway to observe significant light reduction, it is estimated that 157,408 homes experienced a power outage. However, there are some limitations to the analysis. 200 nW cm⁻²sr⁻¹ is just one possible value for the threshold that can be set, using a different value would change our results and add or remove homes from our estimate. By using only two dates (February 7 and February 16) in our analysis, it doesn't let us see how long the power outages lasted or account for power outages that may have taken place before or after February 16th. Also, the analysis does not account for people who may have been out-of-town or just had their lights off when "post_storm" data was recorded on February 16th, these circumstances would have been included as blackout areas. 
+Following the massive storms that came through Houston in February 2021, parts of the city experienced major blackouts. As a result, there was a significant decrease in emitted light intensity. After applying a threshold of 200 nW cm⁻²sr⁻¹ and excluding areas within 200m of a highway to observe significant light reduction, it is estimated that 157,408 homes experienced a power outage. 
+
+However, there are some limitations to the analysis. 200 nW cm⁻²sr⁻¹ is just one possible value for the threshold that can be set, using a different value would change the results and add or remove homes from the estimate. By using only two dates (February 7 and February 16) in the analysis, it doesn't show how long the power outages lasted or account for power outages that may have taken place before or after February 16th. Also, the analysis does not account for people who may have been out-of-town or just had their lights off when "post storm" data was recorded on February 16th, these circumstances would have been included as blackout areas. 
+
+To build on this analysis in the future, I could conduct a sensitivity analysis by testing different buffer distances and light intensity thresholds to see how the estimate of the number of homes that experienced a blackout responds. To add an environmental justice lens, I could join the blackout results to census data on median household income and race/ethnicity. Comparing tracts that experienced blackouts to those that did not would allow us to examine whether the blackouts disproportionately affected low-income communities and communities of color in Houston.
 
 # Github Repository
-The repository containing all the code and data for this analysis can be found [here](https://github.com/sarahhinkley/sarahhinkley.github.io.git)
+The repository containing all the code and data for this analysis can be found [here](https://github.com/sarahhinkley/sarahhinkley.github.io.git).
 
 # References
-NASA LAADS DAAC. 2021. “VIIRS/NPP Daily Gridded Day Night Band 15 Arc-Second Linear Lat Lon Grid Night.” NASA Level-1; Atmosphere Archive & Distribution System Distributed Active Archive Center. https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A1/.
-
-OpenStreetMap Contributors. 2021. “OpenStreetMap Data Extracts.” Geofabrik GmbH. https://download.geofabrik.de/.
 
 Campbell, Josephine. 2021. "2021 Texas Power Crisis." EBSCO Research Starters. https://www.ebsco.com/research-starters/power-and-energy/2021-texas-power-crisis.
 
 Despart, Zach, Alejandro Serrano, and Stephanie Lamm. 2021. "Analysis Reveals Nearly 200 Died in Texas Cold Storm and Blackouts, Almost Double the Official Count." *Houston Chronicle*, April 2, 2021. https://www.houstonchronicle.com/news/houston-texas/houston/article/texas-cold-storm-200-died-analysis-winter-freeze-16070470.php.
+
+NASA LAADS DAAC. 2021. “VIIRS/NPP Daily Gridded Day Night Band 15 Arc-Second Linear Lat Lon Grid Night.” NASA Level-1; Atmosphere Archive & Distribution System Distributed Active Archive Center. https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A1/.
+
+Nelson, Jennifer. 2026. "Understanding Texas's Power Grid: Causes of 2021 Blackouts." Investopedia. https://www.investopedia.com/texas-power-grid-5207850 
+
+OpenStreetMap Contributors. 2021. “OpenStreetMap Data Extracts.” Geofabrik GmbH. https://download.geofabrik.de/.

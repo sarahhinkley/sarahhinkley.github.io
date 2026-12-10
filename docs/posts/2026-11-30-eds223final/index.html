@@ -261,14 +261,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The February 2021 Texas winter storms were a series of three severe events (February 10–11, 13–17, and 15–20) that caused a statewide power crisis. But how can we tell which neighborhoods lost power, and how many homes were affected? In this post, I compare satellite images of Houston’s nighttime lights on February 7 and February 16, 2021, to map the blackouts and estimate the number of homes affected.</p>
 <section id="research-question" class="level2">
 <h2 class="anchored" data-anchor-id="research-question">Research Question</h2>
-<p>This analysis seeks to address this critical question: Which communities in the Houston metropolitan area were most affected by the 2021 blackouts?</p>
+<p>This analysis investigates the following question: Which communities in the Houston metropolitan area were most affected by the 2021 blackouts?</p>
 </section>
 </section>
 <section id="background" class="level1">
 <h1>Background</h1>
-<p>In February 2021, Texas was hit by an ice storm on February 10, followed by two more winter storms. Temperatures were below freezing and the demand for electricity was extremely high. Equipment at power plants froze and natural gas supplies failed. On February 15, the Electric Reliability Council of Texas (ERCOT), which manages most of the state’s power grid, began rotating power outages to prevent a complete grid failure. More than 4.8 million Texans lost power for days at a time and rolling blackouts did not end until February 19 (Campbell, 2021).</p>
-<p>The state’s official death toll reached 246 people, many from hypothermia. The death toll is disproportionately centered on the Houston area. Of the known victim’s ages, races, and ethnicities, 74% were people of color and 50% were over the age of 65. At least 16 of the deaths were due to carbon monoxide poisoning from residents trying to light fires in their home for warmth (Despart et al., 2021). Thousands of households also lost water when frozen pipes burst and flooded their homes (Campbell, 2021).</p>
-<p>The aftermath of these storms had made it one of the worst natural disasters in Texas history (Despart et al., 2021).</p>
+<p>In February 2021, Texas was hit by an ice storm on February 10, followed by two more winter storms. Temperatures were below freezing and the demand for electricity was extremely high. The surge in demand surpassed their capacity to generate electricity. On February 15, the Electric Reliability Council of Texas (ERCOT), which manages most of the state’s power grid, began rotating power outages to prevent a complete grid failure. More than 4.8 million Texans lost power for days at a time and rolling blackouts did not end until February 19 (Campbell, 2021).</p>
+<p>Texas’s unique power grid played a central role in the severity of this crisis. The U.S. power grid is divided into three sections, and one of those sections serves only the state of Texas. Since Texas runs its own isolated grid, it is able to mostly avoid federal regulation, but it limits Texas’s ability to import to import electricity from neighboring states during an emergency. Because Texas typically has a mild climate, much of its power generation equipment had not been weatherized to withstand the temperatures. As infrastructure froze, electricity generation dropped at the same time demand peaked, and the grid could not draw on outside power to make up the difference (Nelson, 2026).</p>
+<p>The state’s official death toll reached 246 people and most deaths were a result of hypothermia. The death toll is disproportionately centered on the Houston area. Of the known victims ages, races, and ethnicities, 74% were people of color and 50% were over the age of 65. At least 16 of the deaths were due to carbon monoxide poisoning from residents trying to light fires in their home for warmth (Despart et al., 2021). Thousands of households also lost water when frozen pipes burst and flooded their homes (Campbell, 2021). The aftermath of these storms made it one of the worst natural disasters in Texas history (Despart et al., 2021).</p>
 </section>
 <section id="data-sources" class="level1">
 <h1>Data Sources</h1>
@@ -303,12 +303,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="methods-for-analysis" class="level1">
 <h1>Methods for Analysis</h1>
 <p>This analysis can be broken into six major steps:</p>
-<p><strong>1.</strong> Load and prepare spatial data: Read in the VIIRS night light tiles for the Houston area on the given days, buildings, and roads.</p>
-<p><strong>2.</strong> Merge the VIIRS night light tiles: Merge VIIRS night light tiles based on date because Houston lies on the border of two tiles.</p>
-<p><strong>3.</strong> Calculate light intensity changes: Compare pre-storm and post-storm imagery to identify areas with significant light reduction.</p>
-<p><strong>4.</strong> Set a blackout threshold: Assume any location that experienced a drop of more than 200 nW cm⁻²sr⁻¹ experienced a blackout.</p>
-<p><strong>5.</strong> Exclude highways: Remove areas within 200 meters of major highways to avoid confusing reduced traffic with power outages.</p>
-<p><strong>6.</strong> Identify homes likely impacted by blackouts: Total the number of homes that overlap blackout areas.</p>
+<p><strong>1.</strong> <strong>Load and prepare spatial data:</strong> Read in the VIIRS night light tiles for the Houston area on the given days, buildings, and roads.</p>
+<p><strong>2.</strong> <strong>Merge the VIIRS night light tiles:</strong> Merge VIIRS night light tiles based on date because Houston lies on the border of two tiles.</p>
+<p><strong>3.</strong> <strong>Calculate light intensity changes:</strong> Compare pre-storm and post-storm imagery to identify areas with significant light reduction.</p>
+<p><strong>4.</strong> <strong>Set a blackout threshold:</strong> Assume any location that experienced a drop of more than 200 nW cm⁻²sr⁻¹ experienced a blackout.</p>
+<p><strong>5.</strong> <strong>Exclude highways:</strong> Remove areas within 200 meters of major highways to avoid confusing reduced traffic with power outages.</p>
+<p><strong>6.</strong> <strong>Identify homes likely impacted by blackouts:</strong> Total the number of homes that overlap blackout areas.</p>
 <section id="loading-packages" class="level2">
 <h2 class="anchored" data-anchor-id="loading-packages">Loading Packages</h2>
 <p>I used four R packages for this analysis. <code>sf</code> handles vector data like roads and buildings, while <code>stars</code> and <code>terra</code> handle raster data like the satellite images. <code>tmap</code> is used to make the maps.</p>
@@ -444,7 +444,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="identify-the-number-of-homes-likely-impacted-by-blackouts" class="level2">
 <h2 class="anchored" data-anchor-id="identify-the-number-of-homes-likely-impacted-by-blackouts">Identify the Number of Homes likely impacted by Blackouts</h2>
-<p>Finally, I reprojected the homes to match the blackout areas and kept only the homes that overlapped a blackout area outside the highway buffer. Each row in the result is one home, so counting the rows tells us how many homes likely lost power.</p>
+<p>Finally, I reprojected the homes to match the blackout areas and kept only the homes that overlapped a blackout area outside the highway buffer. Each row in the result is one home, so counting the rows gives the number of homes that likely lost power.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -455,9 +455,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>blackout_houses <span class="ot">&lt;-</span> <span class="fu">st_filter</span>(houses, blackout_no_highways)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Count the number of homes affected by the blackout (one row = one house)</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>n_blackout_houses <span class="ot">&lt;-</span> <span class="fu">nrow</span>(blackout_houses)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>n_blackout_houses <span class="ot">&lt;-</span> <span class="fu">nrow</span>(blackout_houses)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>n_blackout_houses</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 157408</code></pre>
 </div>
+</div>
+<p>Therefore, after applying a threshold of 200 nW cm⁻²sr⁻¹ and excluding areas within 200m of a highway to observe significant light reduction, it is estimated that <strong>157,408</strong> homes experienced a power outage.</p>
 </section>
 </section>
 <section id="map-visualizations" class="level1">
@@ -468,34 +473,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Crop pre-storm and post-storm to Houston bounding box</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>feb7_crop <span class="ot">&lt;-</span> <span class="fu">st_crop</span>(houston_pre_storm, houston)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>feb16_crop <span class="ot">&lt;-</span> <span class="fu">st_crop</span>(houston_post_storm, houston)</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Save light intensities pre-storm and post-storm to one variable for mapping</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>light_combined <span class="ot">&lt;-</span> <span class="fu">c</span>(feb7_crop, feb16_crop)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign names to the pre-storm data and post-storm data (in same order)</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(light_combined) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"February 7, 2021 (Before)"</span>, <span class="st">"February 16, 2021 (After)"</span>)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the two light intensities side-by-side to compare pre-storm and post-storm</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(light_combined) <span class="sc">+</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_raster</span>(</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.scale =</span> <span class="fu">tm_scale_continuous_log1p</span>(<span class="at">values =</span> <span class="st">"magma"</span>),</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.legend =</span> <span class="fu">tm_legend</span>(</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>      <span class="at">title =</span> <span class="st">"Night Light Radiance (nW/(cm²·sr))"</span>,</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>      <span class="at">orientation =</span> <span class="st">"landscape"</span>,</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">position =</span> <span class="fu">tm_pos_out</span>(<span class="st">"center"</span>, <span class="st">"bottom"</span>)</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># one shared color scale and legend for both dates</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.free =</span> <span class="cn">FALSE</span>   </span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># place the two dates side by side</span></span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_facets_wrap</span>(<span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span>   </span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_title</span>(<span class="st">"Houston Night Lights: Before and After the February 2021 Storm"</span>) <span class="sc">+</span></span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_compass</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"bottom"</span>), <span class="at">size =</span> <span class="dv">1</span>,</span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>           <span class="at">color.dark =</span> <span class="st">"white"</span>, <span class="at">text.color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">tm_pos_out</span>(<span class="st">"center"</span>, <span class="st">"bottom"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Crop pre-storm and post-storm to Houston bounding box</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>feb7_crop <span class="ot">&lt;-</span> <span class="fu">st_crop</span>(houston_pre_storm, houston)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>feb16_crop <span class="ot">&lt;-</span> <span class="fu">st_crop</span>(houston_post_storm, houston)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Save light intensities pre-storm and post-storm to one variable for mapping</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>light_combined <span class="ot">&lt;-</span> <span class="fu">c</span>(feb7_crop, feb16_crop)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign names to the pre-storm data and post-storm data (in same order)</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(light_combined) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"February 7, 2021 (Before)"</span>, <span class="st">"February 16, 2021 (After)"</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the two light intensities side-by-side to compare pre-storm and post-storm</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(light_combined) <span class="sc">+</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_raster</span>(</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.scale =</span> <span class="fu">tm_scale_continuous_log1p</span>(<span class="at">values =</span> <span class="st">"magma"</span>),</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.legend =</span> <span class="fu">tm_legend</span>(</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>      <span class="at">title =</span> <span class="st">"Night Light Radiance (nW/(cm²·sr))"</span>,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>      <span class="at">orientation =</span> <span class="st">"landscape"</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">position =</span> <span class="fu">tm_pos_out</span>(<span class="st">"center"</span>, <span class="st">"bottom"</span>)</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># one shared color scale and legend for both dates</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.free =</span> <span class="cn">FALSE</span>   </span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># place the two dates side by side</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_facets_wrap</span>(<span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span>   </span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_title</span>(<span class="st">"Houston Night Lights: Before and After the February 2021 Storm"</span>) <span class="sc">+</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_compass</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"bottom"</span>), <span class="at">size =</span> <span class="dv">1</span>,</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>           <span class="at">color.dark =</span> <span class="st">"white"</span>, <span class="at">text.color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">tm_pos_out</span>(<span class="st">"center"</span>, <span class="st">"bottom"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -515,14 +520,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Overlap blackout homes in Houston on top of OSM basemap</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_basemap</span>(<span class="st">"OpenStreetMap"</span>) <span class="sc">+</span> </span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_shape</span>(blackout_houses) <span class="sc">+</span> </span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_polygons</span>(<span class="at">size =</span> <span class="fl">0.01</span>, <span class="at">fill_alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_add_legend</span>(<span class="at">labels =</span> <span class="st">'Blackout Areas'</span>, <span class="at">position =</span> <span class="fu">c</span>(<span class="st">"bottom"</span>, <span class="st">"right"</span>)) <span class="sc">+</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"bottom"</span>, <span class="st">"left"</span>)) <span class="sc">+</span> </span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_compass</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"top"</span>, <span class="st">"right"</span>)) <span class="sc">+</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_title</span>(<span class="st">"Houston Homes with Power Outages in the February 2021 Storm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Overlap blackout homes in Houston on top of OSM basemap</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_basemap</span>(<span class="st">"OpenStreetMap"</span>) <span class="sc">+</span> </span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_shape</span>(blackout_houses) <span class="sc">+</span> </span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_polygons</span>(<span class="at">size =</span> <span class="fl">0.01</span>, <span class="at">fill_alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_add_legend</span>(<span class="at">labels =</span> <span class="st">'Blackout Areas'</span>, <span class="at">position =</span> <span class="fu">c</span>(<span class="st">"bottom"</span>, <span class="st">"right"</span>)) <span class="sc">+</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"bottom"</span>, <span class="st">"left"</span>)) <span class="sc">+</span> </span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_compass</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"top"</span>, <span class="st">"right"</span>)) <span class="sc">+</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_title</span>(<span class="st">"Houston Homes with Power Outages in the February 2021 Storm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -534,20 +539,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <section id="map-interpretation-1" class="level3">
 <h3 class="anchored" data-anchor-id="map-interpretation-1">Map Interpretation</h3>
-<p>Following the massive storms that came through Houston in February 2021, parts of the city experienced major blackouts. As a result, there was a significant decrease in emitted light intensity. After applying a threshold of 200 nW cm⁻²sr⁻¹ and excluding areas within 200m of a highway to observe significant light reduction, it is estimated that 157,408 homes experienced a power outage. However, there are some limitations to the analysis. 200 nW cm⁻²sr⁻¹ is just one possible value for the threshold that can be set, using a different value would change our results and add or remove homes from our estimate. By using only two dates (February 7 and February 16) in our analysis, it doesn’t let us see how long the power outages lasted or account for power outages that may have taken place before or after February 16th. Also, the analysis does not account for people who may have been out-of-town or just had their lights off when “post_storm” data was recorded on February 16th, these circumstances would have been included as blackout areas.</p>
+<p>Following the massive storms that came through Houston in February 2021, parts of the city experienced major blackouts. As a result, there was a significant decrease in emitted light intensity. After applying a threshold of 200 nW cm⁻²sr⁻¹ and excluding areas within 200m of a highway to observe significant light reduction, it is estimated that 157,408 homes experienced a power outage.</p>
+<p>However, there are some limitations to the analysis. 200 nW cm⁻²sr⁻¹ is just one possible value for the threshold that can be set, using a different value would change the results and add or remove homes from the estimate. By using only two dates (February 7 and February 16) in the analysis, it doesn’t show how long the power outages lasted or account for power outages that may have taken place before or after February 16th. Also, the analysis does not account for people who may have been out-of-town or just had their lights off when “post storm” data was recorded on February 16th, these circumstances would have been included as blackout areas.</p>
+<p>To build on this analysis in the future, I could conduct a sensitivity analysis by testing different buffer distances and light intensity thresholds to see how the estimate of the number of homes that experienced a blackout responds. To add an environmental justice lens, I could join the blackout results to census data on median household income and race/ethnicity. Comparing tracts that experienced blackouts to those that did not would allow us to examine whether the blackouts disproportionately affected low-income communities and communities of color in Houston.</p>
 </section>
 </section>
 </section>
 <section id="github-repository" class="level1">
 <h1>Github Repository</h1>
-<p>The repository containing all the code and data for this analysis can be found <a href="https://github.com/sarahhinkley/sarahhinkley.github.io.git">here</a></p>
+<p>The repository containing all the code and data for this analysis can be found <a href="https://github.com/sarahhinkley/sarahhinkley.github.io.git">here</a>.</p>
 </section>
 <section id="references" class="level1">
 <h1>References</h1>
-<p>NASA LAADS DAAC. 2021. “VIIRS/NPP Daily Gridded Day Night Band 15 Arc-Second Linear Lat Lon Grid Night.” NASA Level-1; Atmosphere Archive &amp; Distribution System Distributed Active Archive Center. https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A1/.</p>
-<p>OpenStreetMap Contributors. 2021. “OpenStreetMap Data Extracts.” Geofabrik GmbH. https://download.geofabrik.de/.</p>
 <p>Campbell, Josephine. 2021. “2021 Texas Power Crisis.” EBSCO Research Starters. https://www.ebsco.com/research-starters/power-and-energy/2021-texas-power-crisis.</p>
 <p>Despart, Zach, Alejandro Serrano, and Stephanie Lamm. 2021. “Analysis Reveals Nearly 200 Died in Texas Cold Storm and Blackouts, Almost Double the Official Count.” <em>Houston Chronicle</em>, April 2, 2021. https://www.houstonchronicle.com/news/houston-texas/houston/article/texas-cold-storm-200-died-analysis-winter-freeze-16070470.php.</p>
+<p>NASA LAADS DAAC. 2021. “VIIRS/NPP Daily Gridded Day Night Band 15 Arc-Second Linear Lat Lon Grid Night.” NASA Level-1; Atmosphere Archive &amp; Distribution System Distributed Active Archive Center. https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A1/.</p>
+<p>Nelson, Jennifer. 2026. “Understanding Texas’s Power Grid: Causes of 2021 Blackouts.” Investopedia. https://www.investopedia.com/texas-power-grid-5207850</p>
+<p>OpenStreetMap Contributors. 2021. “OpenStreetMap Data Extracts.” Geofabrik GmbH. https://download.geofabrik.de/.</p>
 
 
 </section>
