@@ -5,8 +5,8 @@ date: 10-24-2022
 categories: [Quarto, R, MEDS]
 citation:
   url: https://sarahhinkley.github.io/posts/2022-10-24-test-blog/
-image: ../images/headshot.jpeg
-draft: false
+image: ../../images/headshot.jpeg
+draft: true # lets the work be on github but not on the website
 ---
 
 Here is where you blog post content begins...
