@@ -192,7 +192,7 @@ blackout_no_highways <- st_difference(houston_blackout, highway_buffer)
 ```
 
 ## Identify the Number of Homes likely impacted by Blackouts
-Finally, I reprojected the homes to match the blackout areas and kept only the homes that overlapped a blackout area outside the highway buffer. Each row in the result is one home, so counting the rows gives the number of homes that likely lost power.
+Finally, I reprojected the homes to match the blackout areas and kept only the homes that overlapped a blackout area outside the highway buffer. Each row in the result is one home, so counting the rows gives the number of homes that likely lost powe
 ```{r}
 # Update the `houses` CRS to match the `blackout_no_highways` CRS (EPSG:3083)
 houses <- st_transform(houses, crs = st_crs(blackout_no_highways))
@@ -252,8 +252,12 @@ These maps compare night light intensity in the Houston area before (February 7,
 # Overlap blackout homes in Houston on top of OSM basemap
 tm_basemap("OpenStreetMap") + 
   tm_shape(blackout_houses) + 
-  tm_polygons(size = 0.01, fill_alpha = 0.3) +
-  tm_add_legend(labels = 'Blackout Areas', position = c("bottom", "right")) +
+  tm_polygons(lwd = 0.5, col = "#6A1B9A") +
+  tm_add_legend(type ="polygons", 
+                labels = 'Blackout Areas', 
+                fill= "#6A1B9A", 
+                col = "#6A1B9A", 
+                position = c("bottom", "right")) +
   tm_scalebar(position = c("bottom", "left")) + 
   tm_compass(position = c("top", "right")) +
   tm_title("Houston Homes with Power Outages in the February 2021 Storm")
